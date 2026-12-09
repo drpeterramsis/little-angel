@@ -1,7 +1,7 @@
 {
-  "name": "little-angel-final-edits---1.0.42",
+  "name": "little-angel-faq-al-afkar",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.43",
   "type": "module",
   "scripts": {
     "dev": "vite",

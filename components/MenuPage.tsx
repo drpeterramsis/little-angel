@@ -44,8 +44,8 @@ export const MenuPage: React.FC<MenuPageProps> = ({
           
           <div className="relative flex flex-row-reverse items-center justify-between gap-4 sm:gap-6">
              <div className="flex flex-col items-end">
-               <span className="text-3xl font-black text-white font-sans tracking-tight drop-shadow-lg">مكتبة الترانيم</span>
-               <span className="text-sm font-bold text-zinc-300 mt-1">فاق الأفكار — الحفل الحالي</span>
+               <span className="text-3xl font-black text-white font-sans tracking-tight drop-shadow-lg">فاق الأفكار</span>
+               <span className="text-sm font-bold text-zinc-300 mt-1">الترانيم</span>
              </div>
              <div className="w-24 h-24 rounded-full bg-white/10 border border-white/20 shadow-2xl flex-shrink-0 flex items-center justify-center p-1 backdrop-blur-sm overflow-hidden">
                <img 

@@ -33,6 +33,24 @@ function App() {
   const [lastViewedHymnId, setLastViewedHymnId] = useState<number | null>(null); // New state for highlighting
   const [selectedVideo, setSelectedVideo] = useState<ChoirVideo | null>(null);
   const [selectedPhoto, setSelectedPhoto] = useState<number | null>(null);
+  const [hymnTheme, setHymnTheme] = useState<'dark' | 'light'>(() => {
+    const saved = localStorage.getItem('hymn-theme');
+    return saved === 'light' ? 'light' : 'dark';
+  });
+
+  const toggleHymnTheme = useCallback(() => {
+    setHymnTheme(prev => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('hymn-theme', next);
+      return next;
+    });
+  }, []);
+
+  const isHymnLight = view === 'hymns' && hymnTheme === 'light';
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', !isHymnLight);
+  }, [isHymnLight]);
 
   // Handle Browser Back Button (PopState)
   useEffect(() => {
@@ -156,12 +174,12 @@ function App() {
         hymn.lyrics.toLowerCase().includes(lowerTerm)
       );
     }
-  }, [searchTerm]);
+  }, [searchTerm, SORTED_HYMNS]);
 
   const currentIndex = useMemo(() => {
     if (!currentHymn) return -1;
     return SORTED_HYMNS.findIndex(h => h.id === currentHymn.id);
-  }, [currentHymn]);
+  }, [currentHymn, SORTED_HYMNS]);
 
   const handleSelectHymn = (hymn: Hymn) => {
     setCurrentHymn(hymn);
@@ -231,7 +249,7 @@ function App() {
     if (view === 'videos' || view === 'photos') {
       return 'music.webp'; 
     }
-    return selectedConcert === 'faq' ? 'faq-al-afkar-background.png' : 'background2.webp';
+    return selectedConcert === 'faq' ? '/assets/aistudio/faq_background_2520affa.webp' : 'background2.webp';
   };
 
   if (showIntro) {
@@ -287,6 +305,8 @@ function App() {
             canNext={currentIndex < SORTED_HYMNS.length - 1}
             canPrev={currentIndex > 0}
             onSetHeaderTitle={setHeaderTitle}
+            theme={hymnTheme}
+            onToggleTheme={toggleHymnTheme}
           />
         );
       }
@@ -297,25 +317,35 @@ function App() {
           onSearchChange={setSearchTerm}
           onSelectHymn={handleSelectHymn}
           lastViewedHymnId={lastViewedHymnId} // Pass prop
+          theme={hymnTheme}
+          onToggleTheme={toggleHymnTheme}
         />
       );
     }
   };
 
   return (
-    <div className="min-h-screen font-sans relative text-white flex flex-col">
-      <div className="fixed inset-0 z-[-1] select-none pointer-events-none overflow-hidden bg-black">
+    <div className={`min-h-screen font-sans relative flex flex-col transition-colors duration-300 ${
+      isHymnLight ? 'text-zinc-900' : 'text-white'
+    }`}>
+      <div className={`fixed inset-0 z-[-1] select-none pointer-events-none overflow-hidden transition-colors duration-500 ${
+        isHymnLight ? 'bg-sky-50' : 'bg-black'
+      }`}>
         <div className="relative w-full h-full">
           <img 
             src={getBackgroundImage()} 
             alt="Background" 
-            className="w-full h-full object-cover opacity-60 transition-all duration-500" 
+            className={`w-full h-full object-cover transition-all duration-500 ${
+              isHymnLight ? 'opacity-90' : 'opacity-60'
+            }`} 
           />
         </div>
         <div 
-          className="absolute inset-0"
+          className="absolute inset-0 transition-all duration-500"
           style={{
-            background: 'linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.85) 100%)'
+            background: isHymnLight
+              ? 'linear-gradient(to bottom, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.65) 100%)'
+              : 'linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.85) 100%)'
           }}
         />
         <div className="absolute inset-0 opacity-[0.04] pointer-events-none" 
@@ -328,13 +358,14 @@ function App() {
         showBack={view !== 'menu'}
         customTitle={headerTitle}
         customSubtitle={view === 'archive' ? 'حفلات سابقة' : selectedConcert === 'faq' ? 'حفل فاق الأفكار' : 'حفل نغمة أجيال'}
+        isLight={isHymnLight}
       />
 
       <main className="relative z-10 flex-1">
         {renderContent()}
       </main>
 
-      <Footer />
+      <Footer isLight={isHymnLight} />
 
       <ScrollToTop hasBottomNav={isDetailView} />
     </div>

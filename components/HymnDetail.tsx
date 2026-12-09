@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Search, ChevronUp, ChevronDown, ChevronRight, ChevronLeft, Minus, Plus, Type, Maximize, Minimize } from 'lucide-react';
+import { Search, ChevronUp, ChevronDown, ChevronRight, ChevronLeft, Minus, Plus, Type, Maximize, Minimize, Sun, Moon } from 'lucide-react';
 import { Hymn } from '../types';
 
 interface HymnDetailProps {
@@ -10,6 +10,8 @@ interface HymnDetailProps {
   canNext: boolean;
   canPrev: boolean;
   onSetHeaderTitle?: (title: string | null) => void; // Added prop for changing header title
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
 }
 
 const FONTS = ['Cairo', 'Amiri', 'Tajawal'];
@@ -21,7 +23,9 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
   onPrev,
   canNext,
   canPrev,
-  onSetHeaderTitle
+  onSetHeaderTitle,
+  theme,
+  onToggleTheme
 }) => {
   const [localSearch, setLocalSearch] = useState('');
   const [matchCount, setMatchCount] = useState(0);
@@ -251,7 +255,9 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
   };
 
   const rootClasses = isFullScreen 
-    ? "fixed inset-0 z-[200] bg-black overflow-y-auto pb-20 transition-all duration-300"
+    ? `fixed inset-0 z-[200] overflow-y-auto pb-20 transition-all duration-300 ${
+        theme === 'light' ? 'bg-[#faf8f5] text-zinc-900' : 'bg-black text-white'
+      }`
     : "flex flex-col min-h-[calc(100vh-80px)] pb-64 transition-all duration-300";
 
   return (
@@ -268,16 +274,16 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
           showControls ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4 pointer-events-none'
         } ${isFullScreen ? 'top-4' : 'top-20'}`}
       >
-        <div className="max-w-3xl mx-auto bg-white/40 dark:bg-black/40 backdrop-blur-xl border border-white/30 dark:border-white/10 rounded-3xl p-3 shadow-xl">
+        <div className="max-w-3xl mx-auto bg-white/80 dark:bg-black/40 backdrop-blur-xl border border-zinc-200/80 dark:border-white/10 rounded-3xl p-3 shadow-xl">
           <div className="flex flex-col gap-2">
             
             <div className="flex items-center justify-center py-2 relative">
                {/* Hymn Number Badge */}
-               <div className="absolute right-0 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/20 flex items-center justify-center border border-white/10 text-white font-bold font-mono text-sm">
+               <div className="absolute right-0 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-zinc-900/10 dark:bg-white/20 flex items-center justify-center border border-zinc-900/10 dark:border-white/10 text-zinc-800 dark:text-white font-bold font-mono text-sm">
                  {hymn.id}
                </div>
                
-               <h2 className="text-2xl sm:text-3xl font-black truncate text-blue-400 drop-shadow-md tracking-wide px-10">
+               <h2 className="text-2xl sm:text-3xl font-black truncate text-blue-700 dark:text-blue-400 dark:drop-shadow-md tracking-wide px-10">
                  {hymn.title}
                </h2>
             </div>
@@ -289,7 +295,7 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
                   value={localSearch}
                   onChange={handleSearchChange}
                   placeholder="بحث..."
-                  className="w-full pl-8 pr-3 py-1.5 bg-white/40 dark:bg-black/40 rounded-lg border border-white/30 dark:border-white/10 focus:bg-white/60 dark:focus:bg-black/60 outline-none text-sm dark:text-white transition-all placeholder:text-zinc-500"
+                  className="w-full pl-8 pr-3 py-1.5 bg-white/80 dark:bg-black/40 rounded-lg border border-zinc-300/70 dark:border-white/10 focus:bg-white dark:focus:bg-black/60 outline-none text-sm text-zinc-900 dark:text-white transition-all placeholder:text-zinc-500"
                 />
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500 w-3.5 h-3.5" />
               </div>
@@ -314,10 +320,19 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
                 </div>
               )}
 
-              <div className="flex items-center gap-1 bg-white/30 dark:bg-white/10 rounded-lg p-0.5 border border-white/20 flex-shrink-0">
+              <div className="flex items-center gap-1 bg-zinc-900/5 dark:bg-white/10 rounded-lg p-0.5 border border-zinc-200/80 dark:border-white/20 flex-shrink-0">
+                <button 
+                  onClick={onToggleTheme}
+                  className="p-1.5 hover:bg-white dark:hover:bg-white/20 rounded text-zinc-700 dark:text-zinc-200 transition-colors border-l border-zinc-200 dark:border-white/10 ml-0.5"
+                  title={theme === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح'}
+                  aria-label={theme === 'light' ? 'تفعيل الوضع الداكن' : 'تفعيل الوضع الفاتح'}
+                >
+                  {theme === 'light' ? <Moon size={14} className="text-indigo-600" /> : <Sun size={14} className="text-amber-400" />}
+                </button>
+
                 <button 
                   onClick={cycleFont}
-                  className="p-1.5 hover:bg-white/50 dark:hover:bg-white/20 rounded text-zinc-700 dark:text-zinc-200 transition-colors border-l border-white/10 ml-0.5"
+                  className="p-1.5 hover:bg-white dark:hover:bg-white/20 rounded text-zinc-700 dark:text-zinc-200 transition-colors border-l border-zinc-200 dark:border-white/10 ml-0.5"
                   title="تغيير الخط"
                 >
                   <Type size={14} />
@@ -325,20 +340,20 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
 
                 <button 
                   onClick={() => updateFontSize(fontSize - 2)}
-                  className="p-1.5 hover:bg-white/50 dark:hover:bg-white/20 rounded text-zinc-700 dark:text-zinc-200 transition-colors"
+                  className="p-1.5 hover:bg-white dark:hover:bg-white/20 rounded text-zinc-700 dark:text-zinc-200 transition-colors"
                 >
                   <Minus size={14} />
                 </button>
                 <button 
                   onClick={() => updateFontSize(fontSize + 2)}
-                  className="p-1.5 hover:bg-white/50 dark:hover:bg-white/20 rounded text-zinc-700 dark:text-zinc-200 transition-colors"
+                  className="p-1.5 hover:bg-white dark:hover:bg-white/20 rounded text-zinc-700 dark:text-zinc-200 transition-colors"
                 >
                   <Plus size={14} />
                 </button>
                 
                 <button 
                   onClick={() => setIsFullScreen(!isFullScreen)}
-                  className="p-1.5 hover:bg-white/50 dark:hover:bg-white/20 rounded text-zinc-700 dark:text-zinc-200 transition-colors border-r border-white/10 mr-0.5"
+                  className="p-1.5 hover:bg-white dark:hover:bg-white/20 rounded text-zinc-700 dark:text-zinc-200 transition-colors border-r border-zinc-200 dark:border-white/10 mr-0.5"
                   title={isFullScreen ? "خروج من ملء الشاشة" : "ملء الشاشة"}
                 >
                   {isFullScreen ? <Minimize size={14} /> : <Maximize size={14} />}
@@ -355,7 +370,7 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
         {canPrev && (
           <button
             onClick={onPrev}
-            className="fixed right-2 top-1/2 -translate-y-1/2 z-[60] p-4 rounded-full bg-black/20 hover:bg-black/50 text-white backdrop-blur-md transition-all border border-white/10 shadow-lg hover:scale-110 active:scale-95"
+            className="fixed right-2 top-1/2 -translate-y-1/2 z-[60] p-4 rounded-full bg-white/80 hover:bg-white text-zinc-800 dark:bg-black/20 dark:hover:bg-black/50 dark:text-white backdrop-blur-md transition-all border border-zinc-200/80 dark:border-white/10 shadow-lg hover:scale-110 active:scale-95"
             aria-label="السابق"
           >
             <ChevronRight size={28} />
@@ -365,7 +380,7 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
         {canNext && (
           <button
             onClick={onNext}
-            className="fixed left-2 top-1/2 -translate-y-1/2 z-[60] p-4 rounded-full bg-black/20 hover:bg-black/50 text-white backdrop-blur-md transition-all border border-white/10 shadow-lg hover:scale-110 active:scale-95"
+            className="fixed left-2 top-1/2 -translate-y-1/2 z-[60] p-4 rounded-full bg-white/80 hover:bg-white text-zinc-800 dark:bg-black/20 dark:hover:bg-black/50 dark:text-white backdrop-blur-md transition-all border border-zinc-200/80 dark:border-white/10 shadow-lg hover:scale-110 active:scale-95"
             aria-label="التالي"
           >
             <ChevronLeft size={28} />
@@ -381,7 +396,7 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
         <div className={`space-y-6 text-center rounded-[32px] p-8 border shadow-lg transition-all duration-500 ${
           isFullScreen 
             ? 'bg-transparent border-transparent shadow-none' 
-            : 'bg-white/20 dark:bg-black/20 backdrop-blur-md border-white/20 dark:border-white/5'
+            : 'bg-white/80 dark:bg-black/20 backdrop-blur-md border-white/70 dark:border-white/5'
         }`}>
           {lines.map((line, index) => {
              const { isEnglish, isChorusLabel, isChorusText, isVerse, isSpacer, content } = getLineInfo(line);
@@ -389,11 +404,11 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
              if (isSpacer) return <div key={index} className="h-8 w-full" aria-hidden="true" />;
              if (!content.trim()) return <div key={index} className="h-6 w-full" aria-hidden="true" />;
 
-             let textColorClass = "text-zinc-800 dark:text-zinc-100";
-             if (isChorusLabel) textColorClass = "text-red-500 dark:text-red-400 font-black text-xl mt-6 mb-2";
-             else if (isChorusText) textColorClass = "text-amber-600 dark:text-amber-400 font-extrabold";
-             else if (isVerse) textColorClass = "text-blue-600 dark:text-blue-300 font-bold mt-4";
-             else if (isEnglish) textColorClass = "text-zinc-200 font-medium";
+             let textColorClass = "text-zinc-900 dark:text-zinc-100";
+             if (isChorusLabel) textColorClass = "text-red-600 dark:text-red-400 font-black text-xl mt-6 mb-2";
+             else if (isChorusText) textColorClass = "text-amber-700 dark:text-amber-400 font-extrabold";
+             else if (isVerse) textColorClass = "text-blue-700 dark:text-blue-300 font-bold mt-4";
+             else if (isEnglish) textColorClass = "text-zinc-800 dark:text-zinc-200 font-medium";
 
              const alignClass = isEnglish ? "text-left" : "text-center";
              const dir = isEnglish ? "ltr" : "rtl";
@@ -407,7 +422,7 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
               <p 
                 key={index} 
                 dir={dir}
-                className={`${textColorClass} ${alignClass} leading-loose transition-[font-size] duration-200 drop-shadow-sm`}
+                className={`${textColorClass} ${alignClass} leading-loose transition-[font-size] duration-200 dark:drop-shadow-sm`}
                 style={fontFamilyStyle}
               >
                 {renderLineWithHighlights(content)}

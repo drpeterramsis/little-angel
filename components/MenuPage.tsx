@@ -49,7 +49,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
              </div>
              <div className="w-24 h-24 rounded-full bg-white/10 border border-white/20 shadow-2xl flex-shrink-0 flex items-center justify-center p-1 backdrop-blur-sm overflow-hidden">
                <img 
-                 src="logo2.webp" 
+                 src="/assets/aistudio/faq_icon_d1272b68.webp" 
                  alt="Faq Al Afkar" 
                  className="w-full h-full object-cover rounded-full" 
                  onError={(e) => {
@@ -60,7 +60,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
           </div>
         </button>
 
-        <button onClick={onSelectArchive} className="w-full bg-gradient-to-b from-violet-600/40 via-violet-600/20 to-black/95 backdrop-blur-2xl border border-white/20 rounded-[32px] p-6 shadow-2xl hover:-translate-y-1 transition-all"><div className="flex flex-row-reverse items-center justify-between gap-4"><div className="flex flex-col items-end"><span className="text-2xl sm:text-3xl font-black text-white">حفلات سابقة</span><span className="text-sm font-bold text-zinc-300 mt-1">استعرض أرشيف حفلات الكورال</span></div><div className="w-20 h-20 rounded-2xl overflow-hidden border border-white/20"><img src="poster.webp" alt="أرشيف الحفلات" className="w-full h-full object-cover" /></div></div></button>
+        <button onClick={onSelectArchive} className="w-full bg-gradient-to-b from-violet-600/40 via-violet-600/20 to-black/95 backdrop-blur-2xl border border-white/20 rounded-[32px] p-6 shadow-2xl hover:-translate-y-1 transition-all"><div className="flex flex-row-reverse items-center justify-between gap-4"><div className="flex flex-col items-end"><span className="text-2xl sm:text-3xl font-black text-white">حفلات سابقة</span><span className="text-sm font-bold text-zinc-300 mt-1">استعرض أرشيف حفلات الكورال</span></div><div className="w-20 h-20 rounded-2xl overflow-hidden border border-white/20 bg-white/10 flex items-center justify-center p-1"><img src="logo.webp" alt="أرشيف الحفلات" className="w-full h-full object-contain" /></div></div></button>
 
 
         {/* Restore the choir photo gallery as a first-class menu item */}

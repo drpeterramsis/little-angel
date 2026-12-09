@@ -245,6 +245,8 @@ function App() {
           onSelectLittleAngel={goToMembers} 
           onSelectHymns={goToHymns}
           onSelectArchive={goToArchive}
+          onSelectVideos={goToVideos}
+          onSelectPhotos={goToPhotos}
         />
       );
     }

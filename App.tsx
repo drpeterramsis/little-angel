@@ -10,19 +10,19 @@ import { VideoList } from './components/VideoList';
 import { PhotoGallery } from './components/PhotoGallery';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Hymn, ChoirVideo } from './types';
-import { HYMNS, CHOIR_VIDEOS } from './data';
+import { HYMNS, FAQ_AL_AFKAR_HYMNS, CHOIR_VIDEOS } from './data';
+import { ArchivePage } from './components/ArchivePage';
 
-type ViewState = 'menu' | 'members' | 'hymns' | 'videos' | 'photos';
-
-// Create a sorted copy of HYMNS based on ID to ensure correct order (1, 2, 3...)
-// This fixes issues where data might be entered out of numerical order in data.ts
-const SORTED_HYMNS = [...HYMNS].sort((a, b) => a.id - b.id);
+type ViewState = 'menu' | 'archive' | 'members' | 'hymns' | 'videos' | 'photos';
 
 function App() {
   const [showIntro, setShowIntro] = useState(true);
   
   // Navigation State
   const [view, setView] = useState<ViewState>('menu');
+  const [selectedConcert, setSelectedConcert] = useState<'faq' | 'naghamat'>('faq');
+  const activeHymns = selectedConcert === 'faq' ? FAQ_AL_AFKAR_HYMNS : HYMNS;
+  const SORTED_HYMNS = useMemo(() => [...activeHymns].sort((a,b)=>a.id-b.id), [activeHymns]);
 
   // Header State
   const [headerTitle, setHeaderTitle] = useState<string | null>(null);
@@ -53,6 +53,7 @@ function App() {
       if (!state || state.view === 'menu') {
         setView('menu');
         setLastViewedHymnId(null); // Reset highlight when back to menu
+      } else if (state.view === 'archive') { setView('archive');
       } else if (state.view === 'members') {
         setView('members');
       } else if (state.view === 'hymns') {
@@ -72,7 +73,8 @@ function App() {
       } else if (state.view === 'detail') {
         setView('hymns');
         // Find hymn from sorted list (though find works regardless of order)
-        const hymn = SORTED_HYMNS.find(h => h.id === state.hymnId);
+        const concert = state.concert === 'naghamat' ? 'naghamat' : 'faq'; setSelectedConcert(concert);
+        const hymn = (concert === 'naghamat' ? HYMNS : FAQ_AL_AFKAR_HYMNS).find(h => h.id === state.hymnId);
         if (hymn) {
           setCurrentHymn(hymn);
           setLastViewedHymnId(hymn.id); // Ensure ID is tracked if we navigated forward somehow
@@ -104,22 +106,24 @@ function App() {
     window.history.pushState({ view: 'members' }, '');
   };
 
+  const goToArchive = () => { setView('archive'); window.history.pushState({view:'archive'}, ''); };
+  const goToArchiveHymns = () => { setSelectedConcert('naghamat'); setView('hymns'); setLastViewedHymnId(null); setSearchTerm(''); window.history.pushState({view:'hymns',concert:'naghamat'}, ''); };
   const goToHymns = () => {
-    setView('hymns');
+    setSelectedConcert('faq'); setView('hymns');
     // We can clear highlight here if we want "fresh" entry from menu, 
     // but handlePopState handles the 'menu' case which covers back navigation.
     // If entering fresh from menu button, we might want to clear it too.
     setLastViewedHymnId(null); 
-    window.history.pushState({ view: 'hymns' }, '');
+    setSearchTerm(''); window.history.pushState({ view: 'hymns', concert: 'faq' }, '');
   };
 
   const goToVideos = () => {
-    setView('videos');
+    setSelectedConcert('naghamat'); setView('videos');
     window.history.pushState({ view: 'videos' }, '');
   };
 
   const goToPhotos = () => {
-    setView('photos');
+    setSelectedConcert('naghamat'); setView('photos');
     window.history.pushState({ view: 'photos' }, '');
   };
 
@@ -162,7 +166,7 @@ function App() {
   const handleSelectHymn = (hymn: Hymn) => {
     setCurrentHymn(hymn);
     setLastViewedHymnId(hymn.id); // Track viewed hymn
-    window.history.pushState({ view: 'detail', hymnId: hymn.id }, '');
+    window.history.pushState({ view: 'detail', hymnId: hymn.id, concert: selectedConcert }, '');
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
@@ -172,7 +176,7 @@ function App() {
       const nextHymn = SORTED_HYMNS[currentIndex + 1];
       setCurrentHymn(nextHymn);
       setLastViewedHymnId(nextHymn.id);
-      window.history.replaceState({ view: 'detail', hymnId: nextHymn.id }, '');
+      window.history.replaceState({ view: 'detail', hymnId: nextHymn.id, concert: selectedConcert }, '');
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
   };
@@ -183,7 +187,7 @@ function App() {
       const prevHymn = SORTED_HYMNS[currentIndex - 1];
       setCurrentHymn(prevHymn);
       setLastViewedHymnId(prevHymn.id);
-      window.history.replaceState({ view: 'detail', hymnId: prevHymn.id }, '');
+      window.history.replaceState({ view: 'detail', hymnId: prevHymn.id, concert: selectedConcert }, '');
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
   };
@@ -227,7 +231,7 @@ function App() {
     if (view === 'videos' || view === 'photos') {
       return 'music.webp'; 
     }
-    return 'background2.webp';
+    return selectedConcert === 'faq' ? 'faq-al-afkar-background.webp' : 'background2.webp';
   };
 
   if (showIntro) {
@@ -240,12 +244,12 @@ function App() {
         <MenuPage 
           onSelectLittleAngel={goToMembers} 
           onSelectHymns={goToHymns}
-          onSelectVideos={goToVideos}
-          onSelectPhotos={goToPhotos}
+          onSelectArchive={goToArchive}
         />
       );
     }
 
+    if (view === 'archive') return <ArchivePage onSelectHymns={goToArchiveHymns} onSelectVideos={goToVideos} onSelectPhotos={goToPhotos} />;
     if (view === 'members') {
       return <ChoirMembers />;
     }
@@ -321,6 +325,7 @@ function App() {
         onBack={handleBack}
         showBack={view !== 'menu'}
         customTitle={headerTitle}
+        customSubtitle={view === 'archive' ? 'حفلات سابقة' : selectedConcert === 'faq' ? 'حفل فاق الأفكار' : 'حفل نغمة أجيال'}
       />
 
       <main className="relative z-10 flex-1">

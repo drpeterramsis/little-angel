@@ -70,6 +70,7 @@ function App() {
 
       if (!state || state.view === 'menu') {
         setView('menu');
+        setSelectedConcert('faq');
         setLastViewedHymnId(null); // Reset highlight when back to menu
       } else if (state.view === 'archive') { setView('archive');
       } else if (state.view === 'members') {
@@ -124,7 +125,7 @@ function App() {
     window.history.pushState({ view: 'members' }, '');
   };
 
-  const goToArchive = () => { setView('archive'); window.history.pushState({view:'archive'}, ''); };
+  const goToArchive = () => { setSelectedConcert('faq'); setView('archive'); window.history.pushState({view:'archive'}, ''); };
   const goToArchiveHymns = () => { setSelectedConcert('naghamat'); setView('hymns'); setLastViewedHymnId(null); setSearchTerm(''); window.history.pushState({view:'hymns',concert:'naghamat'}, ''); };
   const goToHymns = () => {
     setSelectedConcert('faq'); setView('hymns');
@@ -136,12 +137,12 @@ function App() {
   };
 
   const goToVideos = () => {
-    setSelectedConcert('naghamat'); setView('videos');
+    setSelectedConcert('faq'); setView('videos');
     window.history.pushState({ view: 'videos' }, '');
   };
 
   const goToPhotos = () => {
-    setSelectedConcert('naghamat'); setView('photos');
+    setSelectedConcert('faq'); setView('photos');
     window.history.pushState({ view: 'photos' }, '');
   };
 
@@ -269,7 +270,7 @@ function App() {
       );
     }
 
-    if (view === 'archive') return <ArchivePage onSelectHymns={goToArchiveHymns} onSelectVideos={goToVideos} onSelectPhotos={goToPhotos} />;
+    if (view === 'archive') return <ArchivePage onSelectHymns={goToArchiveHymns} />;
     if (view === 'members') {
       return <ChoirMembers />;
     }
@@ -357,7 +358,7 @@ function App() {
         onBack={handleBack}
         showBack={view !== 'menu'}
         customTitle={headerTitle}
-        customSubtitle={view === 'archive' ? 'حفلات سابقة' : selectedConcert === 'faq' ? 'حفل فاق الأفكار' : 'حفل نغمة أجيال'}
+        customSubtitle={view === 'archive' ? 'حفلات سابقة' : view === 'videos' || view === 'photos' ? 'كورال الملاك الصغير' : selectedConcert === 'faq' ? 'حفل فاق الأفكار' : 'حفل نغمة أجيال'}
         isLight={isHymnLight}
       />
 

@@ -1,18 +1,20 @@
 import React from 'react';
-import { PlaySquare, Image } from 'lucide-react'; // Importing icon for photos
+import { PlaySquare, Image, Images, Users } from 'lucide-react';
 
 interface MenuPageProps {
   onSelectLittleAngel: () => void;
   onSelectHymns: () => void;
   onSelectVideos: () => void;
   onSelectArchive: () => void;
+  onSelectPhotos: () => void;
 }
 
 export const MenuPage: React.FC<MenuPageProps> = ({ 
   onSelectLittleAngel, 
   onSelectHymns, 
   onSelectVideos,
-  onSelectArchive
+  onSelectArchive,
+  onSelectPhotos
 }) => {
   return (
     // Fixed height, overflow-hidden to prevent scrolling
@@ -59,6 +61,21 @@ export const MenuPage: React.FC<MenuPageProps> = ({
         </button>
 
         <button onClick={onSelectArchive} className="w-full bg-gradient-to-b from-violet-600/40 via-violet-600/20 to-black/95 backdrop-blur-2xl border border-white/20 rounded-[32px] p-6 shadow-2xl hover:-translate-y-1 transition-all"><div className="flex flex-row-reverse items-center justify-between gap-4"><div className="flex flex-col items-end"><span className="text-2xl sm:text-3xl font-black text-white">حفلات سابقة</span><span className="text-sm font-bold text-zinc-300 mt-1">استعرض أرشيف حفلات الكورال</span></div><div className="w-20 h-20 rounded-2xl overflow-hidden border border-white/20"><img src="poster.webp" alt="أرشيف الحفلات" className="w-full h-full object-cover" /></div></div></button>
+
+
+        {/* Restore the choir photo gallery as a first-class menu item */}
+        <button onClick={onSelectPhotos} className="w-full group relative bg-gradient-to-b from-sky-600/40 via-sky-600/20 to-black/95 backdrop-blur-2xl border border-white/20 rounded-[32px] p-6 shadow-2xl hover:-translate-y-1 transition-all">
+          <div className="flex flex-row-reverse items-center justify-between gap-4">
+            <div className="flex flex-col items-end"><span className="text-2xl sm:text-3xl font-black text-white">معرض الصور</span><span className="text-sm font-bold text-zinc-300 mt-1">صور كورال الملاك الصغير</span></div>
+            <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center"><Images className="w-8 h-8 text-sky-200" /></div>
+          </div>
+        </button>
+        <button onClick={onSelectVideos} className="w-full group relative bg-gradient-to-b from-rose-600/40 via-rose-600/20 to-black/95 backdrop-blur-2xl border border-white/20 rounded-[32px] p-6 shadow-2xl hover:-translate-y-1 transition-all">
+          <div className="flex flex-row-reverse items-center justify-between gap-4">
+            <div className="flex flex-col items-end"><span className="text-2xl sm:text-3xl font-black text-white">مكتبة الفيديوهات</span><span className="text-sm font-bold text-zinc-300 mt-1">فيديوهات وترانيم الكورال</span></div>
+            <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center"><PlaySquare className="w-8 h-8 text-rose-200" /></div>
+          </div>
+        </button>
 
       </div>
     </div>

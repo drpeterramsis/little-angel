@@ -4,10 +4,11 @@ import { ArrowRight } from 'lucide-react';
 interface HeaderProps {
   onBack: () => void;
   showBack: boolean;
-  customTitle?: string | null; // Added optional custom title
+  customTitle?: string | null;
+  customSubtitle?: string | null;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onBack, showBack, customTitle }) => {
+export const Header: React.FC<HeaderProps> = ({ onBack, showBack, customTitle, customSubtitle }) => {
   return (
     // Updated: Added bg-black/30, backdrop-blur-lg, and border-b to blur content behind header
     <header className="sticky top-0 z-50 w-full bg-black/30 backdrop-blur-lg border-b border-white/5 transition-all duration-300">
@@ -37,7 +38,7 @@ export const Header: React.FC<HeaderProps> = ({ onBack, showBack, customTitle })
               
               {/* Subtitle - Hide if custom title is active to save space/reduce clutter, or keep based on preference. Keeping for now but slightly fading if custom. */}
               <span className={`text-[11px] font-bold opacity-90 tracking-wide transition-opacity duration-300 ${customTitle ? 'text-zinc-400' : 'text-amber-400'}`}>
-                {customTitle ? "الملاك الصغير" : "حفل نغمة أجيال"}
+                {customSubtitle || (customTitle ? "الملاك الصغير" : "حفل فاق الأفكار")}
               </span>
             </div>
 

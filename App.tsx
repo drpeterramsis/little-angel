@@ -231,7 +231,7 @@ function App() {
     if (view === 'videos' || view === 'photos') {
       return 'music.webp'; 
     }
-    return selectedConcert === 'faq' ? 'faq-al-afkar-background.webp' : 'background2.webp';
+    return selectedConcert === 'faq' ? 'faq-al-afkar-background.png' : 'background2.webp';
   };
 
   if (showIntro) {

@@ -5,14 +5,14 @@ interface MenuPageProps {
   onSelectLittleAngel: () => void;
   onSelectHymns: () => void;
   onSelectVideos: () => void;
-  onSelectPhotos: () => void; // Added new prop
+  onSelectArchive: () => void;
 }
 
 export const MenuPage: React.FC<MenuPageProps> = ({ 
   onSelectLittleAngel, 
   onSelectHymns, 
   onSelectVideos,
-  onSelectPhotos
+  onSelectArchive
 }) => {
   return (
     // Fixed height, overflow-hidden to prevent scrolling
@@ -42,13 +42,13 @@ export const MenuPage: React.FC<MenuPageProps> = ({
           
           <div className="relative flex flex-row-reverse items-center justify-between gap-4 sm:gap-6">
              <div className="flex flex-col items-end">
-               <span className="text-3xl font-black text-white font-sans tracking-tight drop-shadow-lg">نغمة أجيال</span>
-               <span className="text-sm font-bold text-zinc-300 mt-1">كلمات ترانيم الحفلة</span>
+               <span className="text-3xl font-black text-white font-sans tracking-tight drop-shadow-lg">فاق الأفكار</span>
+               <span className="text-sm font-bold text-zinc-300 mt-1">ترانيم الحفل الحالي</span>
              </div>
              <div className="w-24 h-24 rounded-full bg-white/10 border border-white/20 shadow-2xl flex-shrink-0 flex items-center justify-center p-1 backdrop-blur-sm overflow-hidden">
                <img 
                  src="logo2.webp" 
-                 alt="Naghamat" 
+                 alt="Faq Al Afkar" 
                  className="w-full h-full object-cover rounded-full" 
                  onError={(e) => {
                    e.currentTarget.style.display = 'none';
@@ -58,47 +58,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
           </div>
         </button>
 
-        {/* Button 3: Videos */}
-        <button 
-          onClick={onSelectVideos}
-          className="w-full group relative bg-gradient-to-b from-blue-600/40 via-blue-600/20 via-60% to-black/95 backdrop-blur-2xl border border-white/20 rounded-[40px] p-8 shadow-2xl hover:shadow-blue-500/20 transition-all duration-500 transform hover:-translate-y-1 overflow-hidden"
-        >
-           {/* Glass Gloss Effect */}
-           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/70 to-transparent opacity-70" />
-          
-          <div className="relative flex flex-row-reverse items-center justify-between gap-4 sm:gap-6">
-             <div className="flex flex-col items-end">
-               <span className="text-3xl font-black text-white font-sans tracking-tight drop-shadow-lg">ترانيم الكورال</span>
-               <span className="text-sm font-bold text-zinc-300 mt-1">فيديوهات الحفلات</span>
-             </div>
-             <div className="w-24 h-24 rounded-full bg-white/10 border border-white/20 shadow-2xl flex-shrink-0 flex items-center justify-center p-1 backdrop-blur-sm overflow-hidden">
-               <div className="w-full h-full bg-black/40 rounded-full flex items-center justify-center">
-                  <PlaySquare size={40} className="text-white/80" />
-               </div>
-             </div>
-          </div>
-        </button>
-
-        {/* Button 4: Photos (New) */}
-        <button 
-          onClick={onSelectPhotos}
-          className="w-full group relative bg-gradient-to-b from-pink-600/40 via-pink-600/20 via-60% to-black/95 backdrop-blur-2xl border border-white/20 rounded-[40px] p-8 shadow-2xl hover:shadow-pink-500/20 transition-all duration-500 transform hover:-translate-y-1 overflow-hidden"
-        >
-           {/* Glass Gloss Effect */}
-           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/70 to-transparent opacity-70" />
-          
-          <div className="relative flex flex-row-reverse items-center justify-between gap-4 sm:gap-6">
-             <div className="flex flex-col items-end">
-               <span className="text-3xl font-black text-white font-sans tracking-tight drop-shadow-lg">صور الكورال</span>
-               <span className="text-sm font-bold text-zinc-300 mt-1">معرض الصور</span>
-             </div>
-             <div className="w-24 h-24 rounded-full bg-white/10 border border-white/20 shadow-2xl flex-shrink-0 flex items-center justify-center p-1 backdrop-blur-sm overflow-hidden">
-               <div className="w-full h-full bg-black/40 rounded-full flex items-center justify-center">
-                  <Image size={40} className="text-white/80" />
-               </div>
-             </div>
-          </div>
-        </button>
+        <button onClick={onSelectArchive} className="w-full bg-gradient-to-b from-violet-600/40 via-violet-600/20 to-black/95 backdrop-blur-2xl border border-white/20 rounded-[32px] p-6 shadow-2xl hover:-translate-y-1 transition-all"><div className="flex flex-row-reverse items-center justify-between gap-4"><div className="flex flex-col items-end"><span className="text-2xl sm:text-3xl font-black text-white">حفلات سابقة</span><span className="text-sm font-bold text-zinc-300 mt-1">استعرض أرشيف حفلات الكورال</span></div><div className="w-20 h-20 rounded-2xl overflow-hidden border border-white/20"><img src="poster.webp" alt="أرشيف الحفلات" className="w-full h-full object-cover" /></div></div></button>
 
       </div>
     </div>

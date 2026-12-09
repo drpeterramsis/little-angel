@@ -44,7 +44,7 @@ export const Header: React.FC<HeaderProps> = ({ onBack, showBack, customTitle, c
 
             <div className="relative w-12 h-12 rounded-full overflow-hidden border border-white/20 bg-white/5 flex items-center justify-center shadow-lg backdrop-blur-md">
                <img 
-                src="/icon.webp" 
+                src="/icon.png" 
                 alt="أيقونة كورال الملاك الصغير — فاق الأفكار" 
                 className="w-full h-full object-cover"
                 onError={(e) => {

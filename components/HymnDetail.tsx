@@ -42,6 +42,7 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
   
   const matchRefs = useRef<(HTMLElement | null)[]>([]);
   const highlightTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const navigationIdleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   // Refs for Swipe Gesture
   const touchStartX = useRef<number | null>(null);
@@ -75,6 +76,8 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
   useEffect(() => {
     const handleScroll = () => {
       setShowControls(false);
+      if (navigationIdleTimerRef.current) window.clearTimeout(navigationIdleTimerRef.current);
+      navigationIdleTimerRef.current = window.setTimeout(() => setShowControls(true), 900);
     };
 
     // Attach listener to appropriate container
@@ -137,6 +140,8 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
 
   // Swipe Handlers
   const onTouchStart = (e: React.TouchEvent) => {
+    if (navigationIdleTimerRef.current) window.clearTimeout(navigationIdleTimerRef.current);
+    setShowControls(false);
     touchStartX.current = e.targetTouches[0].clientX;
     touchStartY.current = e.targetTouches[0].clientY;
     if (isFaqConcert) {
@@ -155,6 +160,9 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
     
     const diffX = touchStartX.current - touchEndX;
     const diffY = touchStartY.current - touchEndY;
+
+    if (navigationIdleTimerRef.current) window.clearTimeout(navigationIdleTimerRef.current);
+    navigationIdleTimerRef.current = window.setTimeout(() => setShowControls(true), 900);
 
     if (Math.abs(diffX) > Math.abs(diffY)) {
        if (Math.abs(diffX) > 50) {
@@ -400,28 +408,28 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
         </div>
       </div>
 
-      {/* Persistent Previous / Next controls */}
-      <div className="fixed bottom-4 left-0 right-0 z-[70] px-4 pointer-events-none">
-        <div className="max-w-3xl mx-auto flex items-center justify-between gap-3 pointer-events-auto">
-          <button
-            type="button"
-            onClick={onPrev}
-            disabled={!canPrev}
-            className={`flex-1 max-w-[48%] flex items-center justify-center gap-2 rounded-2xl px-4 py-3 font-bold text-sm shadow-xl backdrop-blur-xl border transition-all active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed ${theme === 'light' ? 'bg-white/95 text-zinc-800 border-zinc-300' : 'bg-zinc-900/90 text-white border-white/15'}`}
-          >
-            <ChevronRight size={18} />
-            <span>Previous</span>
-          </button>
-          <button
-            type="button"
-            onClick={onNext}
-            disabled={!canNext}
-            className="flex-1 max-w-[48%] flex items-center justify-center gap-2 rounded-2xl px-4 py-3 font-bold text-sm shadow-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 border border-amber-300 transition-all active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed"
-          >
-            <span>Next</span>
-            <ChevronLeft size={18} />
-          </button>
-        </div>
+      {/* Floating side navigation arrows: visible when the screen is idle */}
+      <div className={`fixed inset-y-0 left-0 right-0 z-[70] pointer-events-none flex items-center justify-between px-1 sm:px-3 transition-opacity duration-300 ${showControls ? 'opacity-100' : 'opacity-0'}`}>
+        <button
+          type="button"
+          onClick={onPrev}
+          disabled={!canPrev}
+          aria-label="Previous hymn"
+          title="Previous"
+          className={`pointer-events-auto w-10 h-16 sm:w-12 sm:h-20 flex items-center justify-center rounded-r-2xl rounded-l-lg border border-l-0 shadow-lg backdrop-blur-md transition-all active:scale-95 disabled:opacity-20 disabled:pointer-events-none ${theme === 'light' ? 'bg-white/75 text-zinc-800 border-zinc-300/80' : 'bg-black/45 text-white border-white/15'}`}
+        >
+          <ChevronRight size={27} strokeWidth={2.5} />
+        </button>
+        <button
+          type="button"
+          onClick={onNext}
+          disabled={!canNext}
+          aria-label="Next hymn"
+          title="Next"
+          className={`pointer-events-auto w-10 h-16 sm:w-12 sm:h-20 flex items-center justify-center rounded-l-2xl rounded-r-lg border border-r-0 shadow-lg backdrop-blur-md transition-all active:scale-95 disabled:opacity-20 disabled:pointer-events-none ${theme === 'light' ? 'bg-white/75 text-zinc-800 border-zinc-300/80' : 'bg-black/45 text-white border-white/15'}`}
+        >
+          <ChevronLeft size={27} strokeWidth={2.5} />
+        </button>
       </div>
 
       {/* Lyrics Content */}

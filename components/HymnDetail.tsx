@@ -320,90 +320,18 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
 
 
 
-      {/* Sticky Controls Container with Fade Transition */}
-      <div 
-        className={`sticky z-30 mx-4 mt-2 transition-all duration-500 transform ${
-          showControls ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4 pointer-events-none'
-        } ${isFullScreen ? 'top-4' : 'top-20'}`}
+      {/* Compact hymn title strip only */}
+      <div
+        className={`sticky z-30 mx-4 mt-2 transition-all duration-500 transform ${showControls ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4 pointer-events-none'} ${isFullScreen ? 'top-4' : 'top-20'}`}
       >
-        <div className="max-w-3xl mx-auto bg-white/80 dark:bg-black/40 backdrop-blur-xl border border-zinc-200/80 dark:border-white/10 rounded-3xl p-3 shadow-xl">
-          <div className="flex flex-col gap-2">
-            
-            <div className="flex items-center justify-center py-2 relative">
-               {/* Hymn Number Badge */}
-               <div className="absolute right-0 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-zinc-900/10 dark:bg-white/20 flex items-center justify-center border border-zinc-900/10 dark:border-white/10 text-zinc-800 dark:text-white font-bold font-mono text-sm">
-                 {hymn.id}
-               </div>
-               
-               <h2 className="text-2xl sm:text-3xl font-black truncate text-blue-700 dark:text-blue-400 dark:drop-shadow-md tracking-wide px-10">
-                 {hymn.title}
-               </h2>
+        <div className="max-w-3xl mx-auto bg-white/80 dark:bg-black/40 backdrop-blur-xl border border-zinc-200/80 dark:border-white/10 rounded-2xl px-4 py-3 shadow-lg">
+          <div className="flex items-center justify-center relative min-h-9">
+            <div className={`absolute right-0 w-8 h-8 rounded-full flex items-center justify-center border font-bold font-mono text-sm ${theme === 'light' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-white/15 text-white border-white/10'}`}>
+              {hymn.id}
             </div>
-
-            <div className="flex items-center gap-2 w-full">
-              <div className="relative flex-1 transition-all duration-300">
-                <input
-                  type="text"
-                  value={localSearch}
-                  onChange={handleSearchChange}
-                  placeholder="بحث..."
-                  className="w-full pl-8 pr-3 py-1.5 bg-white/80 dark:bg-black/40 rounded-lg border border-zinc-300/70 dark:border-white/10 focus:bg-white dark:focus:bg-black/60 outline-none text-sm text-zinc-900 dark:text-white transition-all placeholder:text-zinc-500"
-                />
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500 w-3.5 h-3.5" />
-              </div>
-              
-              {matchCount > 0 && (
-                <div className="flex items-center gap-1 animate-fade-in bg-white/30 dark:bg-black/30 rounded-lg p-0.5 border border-white/20 flex-shrink-0">
-                  <span className="text-[10px] text-zinc-600 dark:text-zinc-300 w-8 text-center font-mono font-bold">
-                    {`${currentMatchIndex + 1}/${matchCount}`}
-                  </span>
-                  <button 
-                    onClick={() => handleNavigation(currentMatchIndex - 1)}
-                    className="p-1 hover:bg-white/50 dark:hover:bg-white/20 rounded text-zinc-700 dark:text-zinc-200"
-                  >
-                    <ChevronUp size={14} />
-                  </button>
-                  <button 
-                    onClick={() => handleNavigation(currentMatchIndex + 1)}
-                    className="p-1 hover:bg-white/50 dark:hover:bg-white/20 rounded text-zinc-700 dark:text-zinc-200"
-                  >
-                    <ChevronDown size={14} />
-                  </button>
-                </div>
-              )}
-
-              <div className="flex items-center gap-1 bg-zinc-900/5 dark:bg-white/10 rounded-lg p-0.5 border border-zinc-200/80 dark:border-white/20 flex-shrink-0">
-                <button 
-                  onClick={cycleFont}
-                  className="p-1.5 hover:bg-white dark:hover:bg-white/20 rounded text-zinc-700 dark:text-zinc-200 transition-colors border-l border-zinc-200 dark:border-white/10 ml-0.5"
-                  title="تغيير الخط"
-                >
-                  <Type size={14} />
-                </button>
-
-                <button 
-                  onClick={() => updateFontSize(fontSize - 2)}
-                  className="p-1.5 hover:bg-white dark:hover:bg-white/20 rounded text-zinc-700 dark:text-zinc-200 transition-colors"
-                >
-                  <Minus size={14} />
-                </button>
-                <button 
-                  onClick={() => updateFontSize(fontSize + 2)}
-                  className="p-1.5 hover:bg-white dark:hover:bg-white/20 rounded text-zinc-700 dark:text-zinc-200 transition-colors"
-                >
-                  <Plus size={14} />
-                </button>
-                
-                <button 
-                  onClick={() => setIsFullScreen(!isFullScreen)}
-                  className="p-1.5 hover:bg-white dark:hover:bg-white/20 rounded text-zinc-700 dark:text-zinc-200 transition-colors border-r border-zinc-200 dark:border-white/10 mr-0.5"
-                  title={isFullScreen ? "خروج من ملء الشاشة" : "ملء الشاشة"}
-                >
-                  {isFullScreen ? <Minimize size={14} /> : <Maximize size={14} />}
-                </button>
-              </div>
-
-            </div>
+            <h2 className="text-xl sm:text-2xl font-black truncate text-blue-700 dark:text-blue-400 tracking-wide px-10">
+              {hymn.title}
+            </h2>
           </div>
         </div>
       </div>

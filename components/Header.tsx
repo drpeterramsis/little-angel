@@ -17,9 +17,13 @@ export const Header: React.FC<HeaderProps> = ({ onBack, showBack, customTitle, c
         ? 'bg-white/75 border-zinc-200/70'
         : 'bg-black/30 border-white/5'
     }`}>
-      <div className="container mx-auto px-6 py-4 flex items-center justify-between">
+      <div className="container mx-auto px-6 py-4 flex items-center justify-between relative overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+          <style>{`@keyframes faqHeaderStar { 0% { transform: translate3d(-18px,12px,0) rotate(0) scale(.65); opacity: 0; } 25% { opacity: .9; } 75% { opacity: .65; } 100% { transform: translate3d(34px,-14px,0) rotate(150deg) scale(1.15); opacity: 0; } } @keyframes faqHeaderTwinkle { 0%,100% { opacity: .25; } 50% { opacity: .95; } }`}</style>
+          {[0,1,2,3,4].map((star) => <span key={star} className="absolute text-amber-300/90 drop-shadow-[0_0_7px_rgba(252,211,77,.9)]" style={{ left: `${12 + star * 18}%`, top: `${5 + (star % 3) * 22}%`, fontSize: `${10 + (star % 3) * 3}px`, animation: `faqHeaderStar ${5 + star}s ease-in-out ${-star}s infinite, faqHeaderTwinkle ${2 + star % 2}s ease-in-out infinite` }}>✦</span>)}
+        </div>
         
-        <div className="flex items-center gap-4 w-full">
+        <div className="flex items-center gap-4 w-full relative z-10">
           {/* Back Button */}
           {showBack && (
             <button 

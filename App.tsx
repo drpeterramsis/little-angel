@@ -360,6 +360,7 @@ function App() {
         customTitle={headerTitle}
         customSubtitle={view === 'archive' ? 'حفلات سابقة' : view === 'videos' || view === 'photos' ? 'كورال الملاك الصغير' : selectedConcert === 'faq' ? 'حفل فاق الأفكار' : 'حفل نغمة أجيال'}
         isLight={isHymnLight}
+        hymnNumber={isDetailView ? currentHymn?.id ?? null : null}
       />
 
       <main className="relative z-10 flex-1">

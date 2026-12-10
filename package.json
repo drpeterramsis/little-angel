@@ -1,7 +1,7 @@
 {
   "name": "little-angel-faq-al-afkar",
   "private": true,
-  "version": "1.0.57",
+  "version": "1.0.58",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000",

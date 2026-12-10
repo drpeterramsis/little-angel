@@ -17,6 +17,26 @@ interface HymnDetailProps {
 
 const FONTS = ['Cairo', 'Amiri', 'Tajawal'];
 
+// Christmas motion identity for each hymn: three visual moments that evolve as the lyrics scroll.
+const HYMN_MOTION: Record<number, { symbols: [string, string, string]; labels: [string, string, string]; glow: string }> = {
+  1: { symbols: ['🕰️', '⏳', '✨'], labels: ['الوقت بيمر', 'الأيام بتتغير', 'والراعي معانا'], glow: 'rgba(251,191,36,.22)' },
+  2: { symbols: ['🎂', '🕯️', '🎁'], labels: ['عيد ميلاد', 'نور يسوع', 'هدية القلب'], glow: 'rgba(251,191,36,.24)' },
+  3: { symbols: ['⭐', '🐑', '👑'], labels: ['نجمة الميلاد', 'الرعاة', 'ملك الملوك'], glow: 'rgba(250,204,21,.24)' },
+  4: { symbols: ['🔥', '🌿', '🕊️'], labels: ['العليقة', 'نور التجسد', 'سلام'], glow: 'rgba(251,146,60,.2)' },
+  5: { symbols: ['🕊️', '百合', '✨'], labels: ['البشارة', 'الطهارة', 'أم النور'], glow: 'rgba(196,181,253,.22)' },
+  6: { symbols: ['🌟', '🤍', '✝️'], labels: ['الميلاد', 'المحبة', 'الفداء'], glow: 'rgba(250,204,21,.2)' },
+  7: { symbols: ['👶', '💗', '⭐'], labels: ['الطفل الصغير', 'قلبك يسكن', 'ميلاد الحب'], glow: 'rgba(244,114,182,.2)' },
+  8: { symbols: ['🐄', '⭐', '🛖'], labels: ['المذود', 'نور السماء', 'أهلاً بيسوع'], glow: 'rgba(250,204,21,.2)' },
+  9: { symbols: ['📜', '⭐', '🎶'], labels: ['نبوة', 'بيت لحم', 'تسبيح'], glow: 'rgba(250,204,21,.2)' },
+  10: { symbols: ['🥁', '🎵', '🌟'], labels: ['دقات الطبل', 'لحن الرعاة', 'ابتسامة الطفل'], glow: 'rgba(251,146,60,.22)' },
+  11: { symbols: ['🌅', '🎉', '✨'], labels: ['أرضي افرحي', 'البشرى', 'نور الميلاد'], glow: 'rgba(250,204,21,.22)' },
+  12: { symbols: ['👼', '🔔', '🎄'], labels: ['ترنيمة الملائكة', 'فرحة العيد', 'المجد لله'], glow: 'rgba(250,204,21,.2)' },
+  13: { symbols: ['🎄', '🎊', '❤️'], labels: ['Christmas', 'الاحتفال', 'المحبة'], glow: 'rgba(239,68,68,.18)' },
+  14: { symbols: ['🛷', '🦌', '🎅'], labels: ['الرحلة', 'الغزلان', 'بابا نويل'], glow: 'rgba(56,189,248,.2)' },
+  15: { symbols: ['🔔', '🛷', '❄️'], labels: ['أجراس', 'الزلاجة', 'ليلة العيد'], glow: 'rgba(56,189,248,.2)' }
+};
+
+
 export const HymnDetail: React.FC<HymnDetailProps> = ({ 
   hymn, 
   onBack,
@@ -37,6 +57,7 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [snowBursts, setSnowBursts] = useState<{ id: number; x: number; y: number }[]>([]);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const burstIdRef = useRef(0);
   const lyricColorIndexRef = useRef(0);
   
@@ -74,8 +95,12 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
   // Scroll Handler Logic
   useEffect(() => {
     const handleScroll = () => {
-      // Hide controls on scroll
       setShowControls(false);
+      const scrollingElement = isFullScreen ? scrollContainerRef.current : document.documentElement;
+      if (scrollingElement) {
+        const maxScroll = scrollingElement.scrollHeight - scrollingElement.clientHeight;
+        setScrollProgress(maxScroll > 0 ? Math.min(1, Math.max(0, scrollingElement.scrollTop / maxScroll)) : 0);
+      }
     };
 
     // Attach listener to appropriate container
@@ -308,6 +333,37 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
               })}
             </div>
           ))}
+        </div>
+      )}
+
+      {isFaqConcert && (
+        <div className="fixed inset-0 z-[6] pointer-events-none overflow-hidden" aria-hidden="true">
+          <style>{`
+            @keyframes hymnMotionFloat { 0%,100% { transform: translate3d(0,0,0) rotate(-7deg) scale(.94); } 50% { transform: translate3d(0,-16px,0) rotate(8deg) scale(1.06); } }
+            @keyframes hymnMotionOrbit { from { transform: rotate(0deg) translateX(12px) rotate(0deg); } to { transform: rotate(360deg) translateX(12px) rotate(-360deg); } }
+            @keyframes hymnMotionSpark { 0%,100% { opacity:.22; scale:.7; } 50% { opacity:.9; scale:1.25; } }
+            @media (prefers-reduced-motion: reduce) { .hymn-motion-art * { animation: none !important; } }
+          `}</style>
+          {(() => {
+            const motion = HYMN_MOTION[hymn.id] || HYMN_MOTION[3];
+            const stage = Math.min(2, Math.floor(scrollProgress * 3));
+            return (
+              <div className="hymn-motion-art absolute inset-0">
+                <div className="absolute left-3 sm:left-8 top-[28%] sm:top-[32%] flex flex-col items-center gap-2 transition-all duration-700"
+                  style={{ opacity: theme === 'light' ? .58 : .38, filter: 'drop-shadow(0 0 18px ' + motion.glow + ')' }}>
+                  <span className="text-4xl sm:text-6xl" style={{ animation: 'hymnMotionFloat 5s ease-in-out infinite', transform: `translateY(${scrollProgress * -34}px)` }}>{motion.symbols[stage]}</span>
+                  <span className={`text-[9px] sm:text-[10px] font-bold tracking-wide ${theme === 'light' ? 'text-slate-500' : 'text-white/60'}`}>{motion.labels[stage]}</span>
+                </div>
+                <div className="absolute right-3 sm:right-8 bottom-[24%] sm:bottom-[28%] flex flex-col items-center gap-1 transition-all duration-700"
+                  style={{ opacity: theme === 'light' ? .5 : .32, transform: `translateY(${(1 - scrollProgress) * 18}px)` }}>
+                  <span className="text-3xl sm:text-5xl" style={{ animation: 'hymnMotionFloat 6s ease-in-out -2s infinite' }}>{motion.symbols[(stage + 1) % 3]}</span>
+                  <span className={`text-[9px] font-semibold ${theme === 'light' ? 'text-slate-500' : 'text-white/55'}`}>{motion.labels[(stage + 1) % 3]}</span>
+                </div>
+                <span className="absolute right-[18%] top-[18%] text-amber-300/70 text-sm" style={{ animation: 'hymnMotionSpark 2.4s ease-in-out infinite' }}>✦</span>
+                <span className="absolute left-[22%] bottom-[16%] text-amber-300/60 text-xs" style={{ animation: 'hymnMotionSpark 3s ease-in-out -1s infinite' }}>✧</span>
+              </div>
+            );
+          })()}
         </div>
       )}
 

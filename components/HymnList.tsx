@@ -75,7 +75,20 @@ export const HymnList: React.FC<HymnListProps> = ({
   };
 
   return (
-    <div className="w-full max-w-3xl mx-auto p-4 pb-20">
+    <div className="w-full max-w-3xl mx-auto p-4 pb-20 relative">
+      <div className="fixed inset-0 z-[5] pointer-events-none overflow-hidden" aria-hidden="true">
+        <style>{`
+          @keyframes listChristmasSnow { 0% { transform: translate3d(0,-8vh,0) rotate(0deg); opacity: 0; } 12% { opacity: .72; } 88% { opacity: .58; } 100% { transform: translate3d(var(--snow-drift),110vh,0) rotate(300deg); opacity: 0; } }
+          @media (prefers-reduced-motion: reduce) { .faq-snowflake { animation: none !important; display: none; } }
+        `}</style>
+        {Array.from({ length: 30 }, (_, i) => (
+          <span key={i} className="faq-snowflake absolute rounded-full bg-white shadow-[0_0_7px_rgba(255,255,255,.8)]"
+            style={{ left: `${(i * 41 + 7) % 100}%`, top: `${-12 - ((i * 23) % 120)}px`,
+              width: `${2 + (i % 3)}px`, height: `${2 + (i % 3)}px`,
+              opacity: .3 + (i % 4) * .12, animation: `listChristmasSnow ${9 + (i % 8)}s linear ${-(i % 11)}s infinite`,
+              ['--snow-drift' as any]: `${(i % 2 ? 1 : -1) * (16 + (i % 6) * 9)}px` }} />
+        ))}
+      </div>
       
       {/* Search Bar & Theme Toggle - Sticky under header */}
       <div className="sticky top-20 z-40 mb-8">
@@ -108,7 +121,7 @@ export const HymnList: React.FC<HymnListProps> = ({
       </div>
 
       {/* List */}
-      <div className="flex flex-col gap-4">
+      <div className="relative z-10 flex flex-col gap-4">
         {hymns.length === 0 ? (
           <div className="text-center py-10">
             <div className="bg-white/70 dark:bg-black/20 backdrop-blur-lg rounded-2xl p-8 inline-block border border-white/60 dark:border-white/10">

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Search, ChevronLeft, Sun, Moon } from 'lucide-react';
+import { Search, ChevronLeft } from 'lucide-react';
 import { Hymn } from '../types';
 
 interface HymnListProps {
@@ -82,7 +82,7 @@ export const HymnList: React.FC<HymnListProps> = ({
           @media (prefers-reduced-motion: reduce) { .faq-snowflake { animation: none !important; display: none; } }
         `}</style>
         {Array.from({ length: 30 }, (_, i) => (
-          <span key={i} className="faq-snowflake absolute rounded-full bg-white shadow-[0_0_7px_rgba(255,255,255,.8)]"
+          <span key={i} className={`faq-snowflake absolute rounded-full ${theme === 'light' ? 'bg-sky-300 shadow-[0_0_8px_rgba(56,189,248,.9)]' : 'bg-white shadow-[0_0_7px_rgba(255,255,255,.8)]'}`}
             style={{ left: `${(i * 41 + 7) % 100}%`, top: `${-12 - ((i * 23) % 120)}px`,
               width: `${2 + (i % 3)}px`, height: `${2 + (i % 3)}px`,
               opacity: .3 + (i % 4) * .12, animation: `listChristmasSnow ${9 + (i % 8)}s linear ${-(i % 11)}s infinite`,
@@ -105,18 +105,7 @@ export const HymnList: React.FC<HymnListProps> = ({
             <Search className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-400 w-6 h-6 pointer-events-none" />
           </div>
 
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            className="flex items-center justify-center gap-2 px-4 py-4 bg-white/75 dark:bg-black/30 hover:bg-white/90 dark:hover:bg-black/50 backdrop-blur-xl rounded-2xl border border-white/70 dark:border-white/10 text-zinc-800 dark:text-amber-300 shadow-lg transition-all duration-300 flex-shrink-0"
-            title={theme === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح'}
-            aria-label={theme === 'light' ? 'تفعيل الوضع الداكن' : 'تفعيل الوضع الفاتح'}
-          >
-            {theme === 'light' ? <Moon size={22} className="text-indigo-600" /> : <Sun size={22} className="text-amber-400" />}
-            <span className="hidden sm:inline text-sm font-bold">
-              {theme === 'light' ? 'داكن' : 'فاتح'}
-            </span>
-          </button>
+
         </div>
       </div>
 

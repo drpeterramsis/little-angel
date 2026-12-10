@@ -17,26 +17,6 @@ interface HymnDetailProps {
 
 const FONTS = ['Cairo', 'Amiri', 'Tajawal'];
 
-// Christmas motion identity for each hymn: three visual moments that evolve as the lyrics scroll.
-const HYMN_MOTION: Record<number, { symbols: [string, string, string]; labels: [string, string, string]; glow: string }> = {
-  1: { symbols: ['🕰️', '⏳', '✨'], labels: ['الوقت بيمر', 'الأيام بتتغير', 'والراعي معانا'], glow: 'rgba(251,191,36,.22)' },
-  2: { symbols: ['🎂', '🕯️', '🎁'], labels: ['عيد ميلاد', 'نور يسوع', 'هدية القلب'], glow: 'rgba(251,191,36,.24)' },
-  3: { symbols: ['⭐', '🐑', '👑'], labels: ['نجمة الميلاد', 'الرعاة', 'ملك الملوك'], glow: 'rgba(250,204,21,.24)' },
-  4: { symbols: ['🔥', '🌿', '🕊️'], labels: ['العليقة', 'نور التجسد', 'سلام'], glow: 'rgba(251,146,60,.2)' },
-  5: { symbols: ['🕊️', '🌸', '✨'], labels: ['البشارة', 'الطهارة', 'أم النور'], glow: 'rgba(196,181,253,.22)' },
-  6: { symbols: ['🌟', '🤍', '✝️'], labels: ['الميلاد', 'المحبة', 'الفداء'], glow: 'rgba(250,204,21,.2)' },
-  7: { symbols: ['👶', '💗', '⭐'], labels: ['الطفل الصغير', 'قلبك يسكن', 'ميلاد الحب'], glow: 'rgba(244,114,182,.2)' },
-  8: { symbols: ['🐄', '⭐', '🛖'], labels: ['المذود', 'نور السماء', 'أهلاً بيسوع'], glow: 'rgba(250,204,21,.2)' },
-  9: { symbols: ['📜', '⭐', '🎶'], labels: ['نبوة', 'بيت لحم', 'تسبيح'], glow: 'rgba(250,204,21,.2)' },
-  10: { symbols: ['🥁', '🎵', '🌟'], labels: ['دقات الطبل', 'لحن الرعاة', 'ابتسامة الطفل'], glow: 'rgba(251,146,60,.22)' },
-  11: { symbols: ['🌅', '🎉', '✨'], labels: ['أرضي افرحي', 'البشرى', 'نور الميلاد'], glow: 'rgba(250,204,21,.22)' },
-  12: { symbols: ['👼', '🔔', '🎄'], labels: ['ترنيمة الملائكة', 'فرحة العيد', 'المجد لله'], glow: 'rgba(250,204,21,.2)' },
-  13: { symbols: ['🎄', '🎊', '❤️'], labels: ['Christmas', 'الاحتفال', 'المحبة'], glow: 'rgba(239,68,68,.18)' },
-  14: { symbols: ['🛷', '🦌', '🎅'], labels: ['الرحلة', 'الغزلان', 'بابا نويل'], glow: 'rgba(56,189,248,.2)' },
-  15: { symbols: ['🔔', '🛷', '❄️'], labels: ['أجراس', 'الزلاجة', 'ليلة العيد'], glow: 'rgba(56,189,248,.2)' }
-};
-
-
 export const HymnDetail: React.FC<HymnDetailProps> = ({ 
   hymn, 
   onBack,
@@ -57,7 +37,6 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [showControls, setShowControls] = useState(true);
   const [snowBursts, setSnowBursts] = useState<{ id: number; x: number; y: number }[]>([]);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const burstIdRef = useRef(0);
   const lyricColorIndexRef = useRef(0);
   
@@ -96,11 +75,6 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
   useEffect(() => {
     const handleScroll = () => {
       setShowControls(false);
-      const scrollingElement = isFullScreen ? scrollContainerRef.current : document.documentElement;
-      if (scrollingElement) {
-        const maxScroll = scrollingElement.scrollHeight - scrollingElement.clientHeight;
-        setScrollProgress(maxScroll > 0 ? Math.min(1, Math.max(0, scrollingElement.scrollTop / maxScroll)) : 0);
-      }
     };
 
     // Attach listener to appropriate container
@@ -336,37 +310,7 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
         </div>
       )}
 
-      {isFaqConcert && (
-        <div
-          className="fixed left-0 right-0 z-20 pointer-events-none overflow-hidden"
-          style={{ top: isFullScreen ? '0px' : '80px', height: isFullScreen ? '156px' : '148px' }}
-          aria-hidden="true"
-        >
-          <style>{`
-            @keyframes faqSceneFloat { 0%,100% { transform: translateY(5px) scale(.94) rotate(-5deg); } 50% { transform: translateY(-12px) scale(1.06) rotate(5deg); } }
-            @keyframes faqSceneOrbit { from { transform: rotate(0deg) translateX(28px) rotate(0deg); } to { transform: rotate(360deg) translateX(28px) rotate(-360deg); } }
-            @keyframes faqScenePulse { 0%,100% { opacity:.25; transform:scale(.72); } 50% { opacity:.9; transform:scale(1.18); } }
-            @keyframes faqSceneGlow { 0%,100% { opacity:.58; } 50% { opacity:.95; } }
-            @media (prefers-reduced-motion: reduce) { .faq-hymn-scene * { animation: none !important; } }
-          `}</style>
-          {(() => {
-            const motion = HYMN_MOTION[hymn.id] || HYMN_MOTION[3];
-            return (
-              <div className={`faq-hymn-scene relative mx-3 sm:mx-auto max-w-3xl h-full rounded-2xl sm:rounded-3xl overflow-hidden border backdrop-blur-xl shadow-2xl ${theme === 'light' ? 'bg-gradient-to-br from-sky-50/95 via-white/90 to-amber-50/95 border-amber-200/70' : 'bg-gradient-to-br from-slate-950/90 via-indigo-950/75 to-black/90 border-white/15'}`}>
-                <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 55%, ' + motion.glow + ' 0%, transparent 68%)', animation: 'faqSceneGlow 5s ease-in-out infinite' }} />
-                <div className="absolute inset-0 opacity-30" style={{ backgroundImage: 'linear-gradient(115deg, transparent 20%, rgba(255,255,255,.12) 48%, transparent 72%)' }} />
-                <div className="absolute left-[12%] top-1/2 -translate-y-1/2 text-4xl sm:text-6xl drop-shadow-[0_0_18px_rgba(251,191,36,.45)]" style={{ animation: 'faqSceneFloat 5s ease-in-out infinite' }}>{motion.symbols[0]}</div>
-                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-5xl sm:text-7xl drop-shadow-[0_0_24px_rgba(251,191,36,.55)]" style={{ animation: 'faqSceneFloat 6s ease-in-out -1.5s infinite' }}>{motion.symbols[1]}</div>
-                <div className="absolute right-[12%] top-1/2 -translate-y-1/2 text-4xl sm:text-6xl drop-shadow-[0_0_18px_rgba(251,191,36,.45)]" style={{ animation: 'faqSceneFloat 5.5s ease-in-out -2.5s infinite' }}>{motion.symbols[2]}</div>
-                <span className="absolute left-[30%] top-[20%] text-amber-300 text-xs" style={{ animation: 'faqScenePulse 2.4s ease-in-out infinite' }}>✦</span>
-                <span className="absolute right-[30%] bottom-[18%] text-amber-200 text-sm" style={{ animation: 'faqScenePulse 3s ease-in-out -1s infinite' }}>✧</span>
-                <span className="absolute left-1/2 top-1/2 w-16 h-16 sm:w-24 sm:h-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-300/20" style={{ animation: 'faqSceneOrbit 14s linear infinite' }} />
-                <div className={`absolute bottom-2 left-0 right-0 text-center text-[10px] sm:text-xs font-bold tracking-wider ${theme === 'light' ? 'text-slate-500' : 'text-white/55'}`}>{hymn.title}</div>
-              </div>
-            );
-          })()}
-        </div>
-      )}
+
 
       {/* Sticky Controls Container with Fade Transition */}
       <div 
@@ -456,32 +400,33 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
         </div>
       </div>
 
-      {/* Navigation Arrows with Fade */}
-      <div className={`transition-opacity duration-500 ${showControls ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-        {canPrev && (
+      {/* Persistent Previous / Next controls */}
+      <div className="fixed bottom-4 left-0 right-0 z-[70] px-4 pointer-events-none">
+        <div className="max-w-3xl mx-auto flex items-center justify-between gap-3 pointer-events-auto">
           <button
+            type="button"
             onClick={onPrev}
-            className="fixed right-2 top-1/2 -translate-y-1/2 z-[60] p-4 rounded-full bg-white/80 hover:bg-white text-zinc-800 dark:bg-black/20 dark:hover:bg-black/50 dark:text-white backdrop-blur-md transition-all border border-zinc-200/80 dark:border-white/10 shadow-lg hover:scale-110 active:scale-95"
-            aria-label="السابق"
+            disabled={!canPrev}
+            className={`flex-1 max-w-[48%] flex items-center justify-center gap-2 rounded-2xl px-4 py-3 font-bold text-sm shadow-xl backdrop-blur-xl border transition-all active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed ${theme === 'light' ? 'bg-white/95 text-zinc-800 border-zinc-300' : 'bg-zinc-900/90 text-white border-white/15'}`}
           >
-            <ChevronRight size={28} />
+            <ChevronRight size={18} />
+            <span>Previous</span>
           </button>
-        )}
-
-        {canNext && (
           <button
+            type="button"
             onClick={onNext}
-            className="fixed left-2 top-1/2 -translate-y-1/2 z-[60] p-4 rounded-full bg-white/80 hover:bg-white text-zinc-800 dark:bg-black/20 dark:hover:bg-black/50 dark:text-white backdrop-blur-md transition-all border border-zinc-200/80 dark:border-white/10 shadow-lg hover:scale-110 active:scale-95"
-            aria-label="التالي"
+            disabled={!canNext}
+            className="flex-1 max-w-[48%] flex items-center justify-center gap-2 rounded-2xl px-4 py-3 font-bold text-sm shadow-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 border border-amber-300 transition-all active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed"
           >
-            <ChevronLeft size={28} />
+            <span>Next</span>
+            <ChevronLeft size={18} />
           </button>
-        )}
+        </div>
       </div>
 
       {/* Lyrics Content */}
       <div 
-         className={`flex-1 w-full max-w-3xl mx-auto p-6 ${isFullScreen ? 'pt-[170px]' : 'mt-[160px]'}`}
+         className={`flex-1 w-full max-w-3xl mx-auto p-6 ${isFullScreen ? 'pt-6' : 'mt-4'}`}
          onClick={handleContentClick} // Add click listener to show controls
       >
         <div className={`space-y-6 text-center rounded-[32px] p-8 border shadow-lg transition-all duration-500 ${

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Sun, Moon } from 'lucide-react';
 
 interface HeaderProps {
   onBack: () => void;
@@ -8,9 +8,12 @@ interface HeaderProps {
   customSubtitle?: string | null;
   isLight?: boolean;
   hymnNumber?: number | null;
+  showThemeToggle?: boolean;
+  theme?: 'dark' | 'light';
+  onToggleTheme?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onBack, showBack, customTitle, customSubtitle, isLight = false, hymnNumber = null }) => {
+export const Header: React.FC<HeaderProps> = ({ onBack, showBack, customTitle, customSubtitle, isLight = false, hymnNumber = null, showThemeToggle = false, theme = 'dark', onToggleTheme }) => {
   return (
     <header className={`sticky top-0 z-50 w-full backdrop-blur-lg border-b transition-all duration-300 ${
       isLight
@@ -24,6 +27,14 @@ export const Header: React.FC<HeaderProps> = ({ onBack, showBack, customTitle, c
         </div>
         
         <div className="flex items-center gap-4 w-full relative z-10">
+          {showThemeToggle && onToggleTheme && (
+            <button type="button" onClick={onToggleTheme}
+              className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center border shadow-sm transition-all ${isLight ? 'bg-amber-50 border-amber-200 text-indigo-700 hover:bg-amber-100' : 'bg-white/10 border-white/15 text-amber-300 hover:bg-white/20'}`}
+              title={theme === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح'}
+              aria-label={theme === 'light' ? 'تفعيل الوضع الداكن' : 'تفعيل الوضع الفاتح'}>
+              {theme === 'light' ? <Moon size={19} /> : <Sun size={19} />}
+            </button>
+          )}
           {/* Back Button */}
           {showBack && (
             <button 

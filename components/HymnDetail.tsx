@@ -400,6 +400,7 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
         }`}>
           {lines.map((line, index) => {
              const { isEnglish, isChorusLabel, isChorusText, isVerse, isSpacer, content } = getLineInfo(line);
+             const isLeftSaaMetadata = hymn.title === "لفت ساعه" && index < 3 && content.trim().length > 0;
              
              if (isSpacer) return <div key={index} className="h-8 w-full" aria-hidden="true" />;
              if (!content.trim()) return <div key={index} className="h-6 w-full" aria-hidden="true" />;
@@ -413,9 +414,11 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
              const alignClass = isEnglish ? "text-left" : "text-center";
              const dir = isEnglish ? "ltr" : "rtl";
              
+             if (isLeftSaaMetadata) textColorClass = "text-zinc-400 dark:text-zinc-400 font-medium";
+
              const fontFamilyStyle = {
                 fontFamily: FONTS[fontIndex],
-                fontSize: isChorusLabel ? `${fontSize + 2}px` : `${fontSize}px`
+                fontSize: isLeftSaaMetadata ? `${Math.max(14, fontSize - 8)}px` : isChorusLabel ? `${fontSize + 2}px` : `${fontSize}px`
              };
 
              return (

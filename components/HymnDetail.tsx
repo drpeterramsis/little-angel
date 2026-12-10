@@ -337,30 +337,31 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
       )}
 
       {isFaqConcert && (
-        <div className="fixed inset-0 z-[6] pointer-events-none overflow-hidden" aria-hidden="true">
+        <div
+          className="fixed left-0 right-0 z-20 pointer-events-none overflow-hidden"
+          style={{ top: isFullScreen ? '0px' : '80px', height: isFullScreen ? '156px' : '148px' }}
+          aria-hidden="true"
+        >
           <style>{`
-            @keyframes hymnMotionFloat { 0%,100% { transform: translate3d(0,0,0) rotate(-7deg) scale(.94); } 50% { transform: translate3d(0,-16px,0) rotate(8deg) scale(1.06); } }
-            @keyframes hymnMotionOrbit { from { transform: rotate(0deg) translateX(12px) rotate(0deg); } to { transform: rotate(360deg) translateX(12px) rotate(-360deg); } }
-            @keyframes hymnMotionSpark { 0%,100% { opacity:.22; scale:.7; } 50% { opacity:.9; scale:1.25; } }
-            @media (prefers-reduced-motion: reduce) { .hymn-motion-art * { animation: none !important; } }
+            @keyframes faqSceneFloat { 0%,100% { transform: translateY(5px) scale(.94) rotate(-5deg); } 50% { transform: translateY(-12px) scale(1.06) rotate(5deg); } }
+            @keyframes faqSceneOrbit { from { transform: rotate(0deg) translateX(28px) rotate(0deg); } to { transform: rotate(360deg) translateX(28px) rotate(-360deg); } }
+            @keyframes faqScenePulse { 0%,100% { opacity:.25; transform:scale(.72); } 50% { opacity:.9; transform:scale(1.18); } }
+            @keyframes faqSceneGlow { 0%,100% { opacity:.58; } 50% { opacity:.95; } }
+            @media (prefers-reduced-motion: reduce) { .faq-hymn-scene * { animation: none !important; } }
           `}</style>
           {(() => {
             const motion = HYMN_MOTION[hymn.id] || HYMN_MOTION[3];
-            const stage = Math.min(2, Math.floor(scrollProgress * 3));
             return (
-              <div className="hymn-motion-art absolute inset-0">
-                <div className="absolute left-3 sm:left-8 top-[28%] sm:top-[32%] flex flex-col items-center gap-2 transition-all duration-700"
-                  style={{ opacity: theme === 'light' ? .58 : .38, filter: 'drop-shadow(0 0 18px ' + motion.glow + ')' }}>
-                  <span className="text-4xl sm:text-6xl" style={{ animation: 'hymnMotionFloat 5s ease-in-out infinite', transform: `translateY(${scrollProgress * -34}px)` }}>{motion.symbols[stage]}</span>
-                  <span className={`text-[9px] sm:text-[10px] font-bold tracking-wide ${theme === 'light' ? 'text-slate-500' : 'text-white/60'}`}>{motion.labels[stage]}</span>
-                </div>
-                <div className="absolute right-3 sm:right-8 bottom-[24%] sm:bottom-[28%] flex flex-col items-center gap-1 transition-all duration-700"
-                  style={{ opacity: theme === 'light' ? .5 : .32, transform: `translateY(${(1 - scrollProgress) * 18}px)` }}>
-                  <span className="text-3xl sm:text-5xl" style={{ animation: 'hymnMotionFloat 6s ease-in-out -2s infinite' }}>{motion.symbols[(stage + 1) % 3]}</span>
-                  <span className={`text-[9px] font-semibold ${theme === 'light' ? 'text-slate-500' : 'text-white/55'}`}>{motion.labels[(stage + 1) % 3]}</span>
-                </div>
-                <span className="absolute right-[18%] top-[18%] text-amber-300/70 text-sm" style={{ animation: 'hymnMotionSpark 2.4s ease-in-out infinite' }}>✦</span>
-                <span className="absolute left-[22%] bottom-[16%] text-amber-300/60 text-xs" style={{ animation: 'hymnMotionSpark 3s ease-in-out -1s infinite' }}>✧</span>
+              <div className={`faq-hymn-scene relative mx-3 sm:mx-auto max-w-3xl h-full rounded-2xl sm:rounded-3xl overflow-hidden border backdrop-blur-xl shadow-2xl ${theme === 'light' ? 'bg-gradient-to-br from-sky-50/95 via-white/90 to-amber-50/95 border-amber-200/70' : 'bg-gradient-to-br from-slate-950/90 via-indigo-950/75 to-black/90 border-white/15'}`}>
+                <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 55%, ' + motion.glow + ' 0%, transparent 68%)', animation: 'faqSceneGlow 5s ease-in-out infinite' }} />
+                <div className="absolute inset-0 opacity-30" style={{ backgroundImage: 'linear-gradient(115deg, transparent 20%, rgba(255,255,255,.12) 48%, transparent 72%)' }} />
+                <div className="absolute left-[12%] top-1/2 -translate-y-1/2 text-4xl sm:text-6xl drop-shadow-[0_0_18px_rgba(251,191,36,.45)]" style={{ animation: 'faqSceneFloat 5s ease-in-out infinite' }}>{motion.symbols[0]}</div>
+                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-5xl sm:text-7xl drop-shadow-[0_0_24px_rgba(251,191,36,.55)]" style={{ animation: 'faqSceneFloat 6s ease-in-out -1.5s infinite' }}>{motion.symbols[1]}</div>
+                <div className="absolute right-[12%] top-1/2 -translate-y-1/2 text-4xl sm:text-6xl drop-shadow-[0_0_18px_rgba(251,191,36,.45)]" style={{ animation: 'faqSceneFloat 5.5s ease-in-out -2.5s infinite' }}>{motion.symbols[2]}</div>
+                <span className="absolute left-[30%] top-[20%] text-amber-300 text-xs" style={{ animation: 'faqScenePulse 2.4s ease-in-out infinite' }}>✦</span>
+                <span className="absolute right-[30%] bottom-[18%] text-amber-200 text-sm" style={{ animation: 'faqScenePulse 3s ease-in-out -1s infinite' }}>✧</span>
+                <span className="absolute left-1/2 top-1/2 w-16 h-16 sm:w-24 sm:h-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-300/20" style={{ animation: 'faqSceneOrbit 14s linear infinite' }} />
+                <div className={`absolute bottom-2 left-0 right-0 text-center text-[10px] sm:text-xs font-bold tracking-wider ${theme === 'light' ? 'text-slate-500' : 'text-white/55'}`}>{hymn.title}</div>
               </div>
             );
           })()}
@@ -480,7 +481,7 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
 
       {/* Lyrics Content */}
       <div 
-         className={`flex-1 w-full max-w-3xl mx-auto p-6 ${isFullScreen ? 'pt-6' : 'mt-4'}`}
+         className={`flex-1 w-full max-w-3xl mx-auto p-6 ${isFullScreen ? 'pt-[170px]' : 'mt-[160px]'}`}
          onClick={handleContentClick} // Add click listener to show controls
       >
         <div className={`space-y-6 text-center rounded-[32px] p-8 border shadow-lg transition-all duration-500 ${

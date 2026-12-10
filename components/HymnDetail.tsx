@@ -12,6 +12,7 @@ interface HymnDetailProps {
   onSetHeaderTitle?: (title: string | null) => void; // Added prop for changing header title
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
+  isFaqConcert?: boolean;
 }
 
 const FONTS = ['Cairo', 'Amiri', 'Tajawal'];
@@ -25,7 +26,8 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
   canPrev,
   onSetHeaderTitle,
   theme,
-  onToggleTheme
+  onToggleTheme,
+  isFaqConcert = false
 }) => {
   const [localSearch, setLocalSearch] = useState('');
   const [matchCount, setMatchCount] = useState(0);
@@ -34,6 +36,9 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
   const [fontIndex, setFontIndex] = useState(2);
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [showControls, setShowControls] = useState(true);
+  const [snowBursts, setSnowBursts] = useState<{ id: number; x: number; y: number }[]>([]);
+  const burstIdRef = useRef(0);
+  const lyricColorIndexRef = useRef(0);
   
   const matchRefs = useRef<(HTMLElement | null)[]>([]);
   const highlightTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -135,6 +140,12 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
   const onTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.targetTouches[0].clientX;
     touchStartY.current = e.targetTouches[0].clientY;
+    if (isFaqConcert) {
+      const touch = e.targetTouches[0];
+      const id = ++burstIdRef.current;
+      setSnowBursts(prev => [...prev, { id, x: touch.clientX, y: touch.clientY }].slice(-6));
+      window.setTimeout(() => setSnowBursts(prev => prev.filter(item => item.id !== id)), 950);
+    }
   };
 
   const onTouchEnd = (e: React.TouchEvent) => {
@@ -238,6 +249,11 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
     matchRefs.current = Array.from(elements) as HTMLElement[];
   }, [localSearch, lines]);
 
+  const isMetadataLine = (line: string) => /^\s*(كلمات|ألحان|الحان|توزيع|كلمات وألحان|كلمات و ألحان)\s*[:：]/i.test(line);
+  const hasChorus = /^\s*(?:\[R\])?\s*(?:القرار|قرار)(?:\s*[:：])?/m.test(hymn.lyrics);
+  const isUnstructuredFaqHymn = isFaqConcert && !hasChorus;
+  lyricColorIndexRef.current = 0;
+
   const getLineInfo = (line: string) => {
     let content = line;
     let manualTag = null;
@@ -267,7 +283,34 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      
+      {isFaqConcert && (
+        <div className="fixed inset-0 z-[5] pointer-events-none overflow-hidden" aria-hidden="true">
+          <style>{`
+            @keyframes littleAngelSnowFall { 0% { transform: translate3d(0,-12vh,0) rotate(0deg); opacity: 0; } 12% { opacity: .82; } 88% { opacity: .72; } 100% { transform: translate3d(var(--drift),112vh,0) rotate(360deg); opacity: 0; } }
+            @keyframes littleAngelSnowBurst { 0% { transform: translate(0,0) scale(.4); opacity: 1; } 100% { transform: translate(var(--dx),var(--dy)) scale(0); opacity: 0; } }
+          `}</style>
+          {Array.from({ length: 34 }, (_, i) => (
+            <span key={i} className="absolute rounded-full bg-white shadow-[0_0_7px_rgba(255,255,255,.75)]"
+              style={{ left: `${(i * 37 + 11) % 100}%`, top: `${-10 - ((i * 19) % 100)}px`,
+                width: `${2 + (i % 4)}px`, height: `${2 + (i % 4)}px`,
+                opacity: .35 + (i % 5) * .1, animation: `littleAngelSnowFall ${7 + (i % 9)}s linear ${-(i % 13)}s infinite`,
+                ['--drift' as any]: `${(i % 2 ? 1 : -1) * (18 + (i % 7) * 8)}px` }} />
+          ))}
+          {snowBursts.map(burst => (
+            <div key={burst.id} className="absolute" style={{ left: burst.x, top: burst.y }}>
+              {Array.from({ length: 18 }, (_, i) => {
+                const angle = (Math.PI * 2 * i) / 18;
+                const distance = 28 + (i % 4) * 13;
+                return <span key={i} className="absolute rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,.95)]"
+                  style={{ width: `${3 + (i % 3)}px`, height: `${3 + (i % 3)}px`,
+                    ['--dx' as any]: `${Math.cos(angle) * distance}px`, ['--dy' as any]: `${Math.sin(angle) * distance}px`,
+                    animation: 'littleAngelSnowBurst .85s ease-out forwards' }} />;
+              })}
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Sticky Controls Container with Fade Transition */}
       <div 
         className={`sticky z-30 mx-4 mt-2 transition-all duration-500 transform ${
@@ -400,25 +443,30 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
         }`}>
           {lines.map((line, index) => {
              const { isEnglish, isChorusLabel, isChorusText, isVerse, isSpacer, content } = getLineInfo(line);
-             const isLeftSaaMetadata = (hymn.title === "لفت ساعه" && index < 3 || hymn.title === "Happy birthday to Jesus" && index < 2) && content.trim().length > 0;
-             
+             const isMetadata = isFaqConcert && isMetadataLine(line) && content.trim().length > 0;
              if (isSpacer) return <div key={index} className="h-8 w-full" aria-hidden="true" />;
              if (!content.trim()) return <div key={index} className="h-6 w-full" aria-hidden="true" />;
 
-             let textColorClass = "text-zinc-900 dark:text-zinc-100";
+             let textColorClass = "text-zinc-100 dark:text-zinc-100";
              if (isChorusLabel) textColorClass = "text-red-600 dark:text-red-400 font-black text-xl mt-6 mb-2";
-             else if (isChorusText) textColorClass = "text-amber-700 dark:text-amber-400 font-extrabold";
-             else if (isVerse && hymn.title !== "لفت ساعه" && hymn.title !== "Happy birthday to Jesus") textColorClass = "text-blue-700 dark:text-blue-300 font-bold mt-4";
-             else if (isEnglish) textColorClass = "text-zinc-800 dark:text-zinc-200 font-medium";
+             else if (isChorusText) textColorClass = "text-amber-400 dark:text-amber-400 font-extrabold";
+             else if (isFaqConcert && !isChorusLabel && !isChorusText && !isMetadata) {
+               if (isUnstructuredFaqHymn) {
+                 const pairColor = Math.floor(lyricColorIndexRef.current / 2) % 2;
+                 textColorClass = pairColor === 0 ? "text-white font-semibold" : "text-orange-400 font-semibold";
+                 lyricColorIndexRef.current += 1;
+               } else {
+                 textColorClass = "text-white font-medium";
+               }
+             } else if (isEnglish) textColorClass = "text-zinc-100 dark:text-zinc-100 font-medium";
 
              const alignClass = isEnglish ? "text-left" : "text-center";
              const dir = isEnglish ? "ltr" : "rtl";
-             
-             if (isLeftSaaMetadata) textColorClass = "text-zinc-400 dark:text-zinc-400 font-medium";
+             if (isMetadata) textColorClass = "text-zinc-400 dark:text-zinc-400 font-medium";
 
              const fontFamilyStyle = {
                 fontFamily: FONTS[fontIndex],
-                fontSize: isLeftSaaMetadata ? `${Math.max(14, fontSize - 8)}px` : isChorusLabel ? `${fontSize + 2}px` : `${fontSize}px`
+                fontSize: isMetadata ? `${Math.max(13, fontSize - 10)}px` : isChorusLabel ? `${fontSize + 2}px` : `${fontSize}px`
              };
 
              return (

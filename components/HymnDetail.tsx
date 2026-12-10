@@ -400,7 +400,7 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
         }`}>
           {lines.map((line, index) => {
              const { isEnglish, isChorusLabel, isChorusText, isVerse, isSpacer, content } = getLineInfo(line);
-             const isLeftSaaMetadata = hymn.title === "لفت ساعه" && index < 3 && content.trim().length > 0;
+             const isLeftSaaMetadata = (hymn.title === "لفت ساعه" && index < 3 || hymn.title === "Happy birthday to Jesus" && index < 2) && content.trim().length > 0;
              
              if (isSpacer) return <div key={index} className="h-8 w-full" aria-hidden="true" />;
              if (!content.trim()) return <div key={index} className="h-6 w-full" aria-hidden="true" />;
@@ -408,7 +408,7 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
              let textColorClass = "text-zinc-900 dark:text-zinc-100";
              if (isChorusLabel) textColorClass = "text-red-600 dark:text-red-400 font-black text-xl mt-6 mb-2";
              else if (isChorusText) textColorClass = "text-amber-700 dark:text-amber-400 font-extrabold";
-             else if (isVerse) textColorClass = "text-blue-700 dark:text-blue-300 font-bold mt-4";
+             else if (isVerse && hymn.title !== "لفت ساعه" && hymn.title !== "Happy birthday to Jesus") textColorClass = "text-blue-700 dark:text-blue-300 font-bold mt-4";
              else if (isEnglish) textColorClass = "text-zinc-800 dark:text-zinc-200 font-medium";
 
              const alignClass = isEnglish ? "text-left" : "text-center";

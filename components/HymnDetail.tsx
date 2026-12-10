@@ -290,7 +290,7 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
             @keyframes littleAngelSnowBurst { 0% { transform: translate(0,0) scale(.4); opacity: 1; } 100% { transform: translate(var(--dx),var(--dy)) scale(0); opacity: 0; } }
           `}</style>
           {Array.from({ length: 34 }, (_, i) => (
-            <span key={i} className="absolute rounded-full bg-white shadow-[0_0_7px_rgba(255,255,255,.75)]"
+            <span key={i} className={`absolute rounded-full ${theme === 'light' ? 'bg-sky-300 shadow-[0_0_8px_rgba(56,189,248,.9)]' : 'bg-white shadow-[0_0_7px_rgba(255,255,255,.75)]'}`}
               style={{ left: `${(i * 37 + 11) % 100}%`, top: `${-10 - ((i * 19) % 100)}px`,
                 width: `${2 + (i % 4)}px`, height: `${2 + (i % 4)}px`,
                 opacity: .35 + (i % 5) * .1, animation: `littleAngelSnowFall ${7 + (i % 9)}s linear ${-(i % 13)}s infinite`,
@@ -301,7 +301,7 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
               {Array.from({ length: 18 }, (_, i) => {
                 const angle = (Math.PI * 2 * i) / 18;
                 const distance = 28 + (i % 4) * 13;
-                return <span key={i} className="absolute rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,.95)]"
+                return <span key={i} className={`absolute rounded-full ${theme === 'light' ? 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,.95)]' : 'bg-white shadow-[0_0_8px_rgba(255,255,255,.95)]'}`}
                   style={{ width: `${3 + (i % 3)}px`, height: `${3 + (i % 3)}px`,
                     ['--dx' as any]: `${Math.cos(angle) * distance}px`, ['--dy' as any]: `${Math.sin(angle) * distance}px`,
                     animation: 'littleAngelSnowBurst .85s ease-out forwards' }} />;
@@ -364,15 +364,6 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
               )}
 
               <div className="flex items-center gap-1 bg-zinc-900/5 dark:bg-white/10 rounded-lg p-0.5 border border-zinc-200/80 dark:border-white/20 flex-shrink-0">
-                <button 
-                  onClick={onToggleTheme}
-                  className="p-1.5 hover:bg-white dark:hover:bg-white/20 rounded text-zinc-700 dark:text-zinc-200 transition-colors border-l border-zinc-200 dark:border-white/10 ml-0.5"
-                  title={theme === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح'}
-                  aria-label={theme === 'light' ? 'تفعيل الوضع الداكن' : 'تفعيل الوضع الفاتح'}
-                >
-                  {theme === 'light' ? <Moon size={14} className="text-indigo-600" /> : <Sun size={14} className="text-amber-400" />}
-                </button>
-
                 <button 
                   onClick={cycleFont}
                   className="p-1.5 hover:bg-white dark:hover:bg-white/20 rounded text-zinc-700 dark:text-zinc-200 transition-colors border-l border-zinc-200 dark:border-white/10 ml-0.5"
@@ -447,22 +438,22 @@ export const HymnDetail: React.FC<HymnDetailProps> = ({
              if (isSpacer) return <div key={index} className="h-8 w-full" aria-hidden="true" />;
              if (!content.trim()) return <div key={index} className="h-6 w-full" aria-hidden="true" />;
 
-             let textColorClass = "text-zinc-100 dark:text-zinc-100";
-             if (isChorusLabel) textColorClass = "text-red-600 dark:text-red-400 font-black text-xl mt-6 mb-2";
-             else if (isChorusText) textColorClass = "text-amber-400 dark:text-amber-400 font-extrabold";
+             let textColorClass = theme === 'light' ? "text-zinc-800" : "text-zinc-100 dark:text-zinc-100";
+             if (isChorusLabel) textColorClass = theme === 'light' ? "text-red-700 font-black text-xl mt-6 mb-2" : "text-red-600 dark:text-red-400 font-black text-xl mt-6 mb-2";
+             else if (isChorusText) textColorClass = theme === 'light' ? "text-amber-700 font-extrabold" : "text-amber-400 dark:text-amber-400 font-extrabold";
              else if (isFaqConcert && !isChorusLabel && !isChorusText && !isMetadata) {
                if (isUnstructuredFaqHymn) {
                  const pairColor = Math.floor(lyricColorIndexRef.current / 2) % 2;
-                 textColorClass = pairColor === 0 ? "text-white font-semibold" : "text-orange-400 font-semibold";
+                 textColorClass = pairColor === 0 ? (theme === 'light' ? "text-zinc-800 font-semibold" : "text-white font-semibold") : "text-orange-500 font-semibold";
                  lyricColorIndexRef.current += 1;
                } else {
-                 textColorClass = "text-white font-medium";
+                 textColorClass = theme === 'light' ? "text-zinc-800 font-medium" : "text-white font-medium";
                }
-             } else if (isEnglish) textColorClass = "text-zinc-100 dark:text-zinc-100 font-medium";
+             } else if (isEnglish) textColorClass = theme === 'light' ? "text-zinc-800 font-medium" : "text-zinc-100 dark:text-zinc-100 font-medium";
 
              const alignClass = isEnglish ? "text-left" : "text-center";
              const dir = isEnglish ? "ltr" : "rtl";
-             if (isMetadata) textColorClass = "text-zinc-400 dark:text-zinc-400 font-medium";
+             if (isMetadata) textColorClass = theme === 'light' ? "text-zinc-500 font-medium" : "text-zinc-400 dark:text-zinc-400 font-medium";
 
              const fontFamilyStyle = {
                 fontFamily: FONTS[fontIndex],

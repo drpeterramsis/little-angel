@@ -7,9 +7,10 @@ interface HeaderProps {
   customTitle?: string | null;
   customSubtitle?: string | null;
   isLight?: boolean;
+  hymnNumber?: number | null;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onBack, showBack, customTitle, customSubtitle, isLight = false }) => {
+export const Header: React.FC<HeaderProps> = ({ onBack, showBack, customTitle, customSubtitle, isLight = false, hymnNumber = null }) => {
   return (
     <header className={`sticky top-0 z-50 w-full backdrop-blur-lg border-b transition-all duration-300 ${
       isLight
@@ -32,6 +33,20 @@ export const Header: React.FC<HeaderProps> = ({ onBack, showBack, customTitle, c
             >
               <ArrowRight size={22} />
             </button>
+          )}
+
+          {showBack && hymnNumber !== null && (
+            <div
+              className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center border font-mono font-black text-sm shadow-md ${
+                isLight
+                  ? 'bg-amber-100 text-amber-800 border-amber-300'
+                  : 'bg-amber-400/20 text-amber-300 border-amber-300/40'
+              }`}
+              aria-label={`ترنيمة رقم ${hymnNumber}`}
+              title={`ترنيمة رقم ${hymnNumber}`}
+            >
+              {hymnNumber}
+            </div>
           )}
 
           {/* Logo and Name Area - Aligned to end */}

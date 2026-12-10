@@ -308,6 +308,7 @@ function App() {
             onSetHeaderTitle={setHeaderTitle}
             theme={hymnTheme}
             onToggleTheme={toggleHymnTheme}
+            isFaqConcert={selectedConcert === 'faq'}
           />
         );
       }

@@ -362,6 +362,9 @@ function App() {
         customSubtitle={view === 'archive' ? 'حفلات سابقة' : view === 'videos' || view === 'photos' ? 'كورال الملاك الصغير' : selectedConcert === 'faq' ? 'حفل فاق الأفكار' : 'حفل نغمة أجيال'}
         isLight={isHymnLight}
         hymnNumber={isDetailView ? currentHymn?.id ?? null : null}
+        showThemeToggle={view === 'hymns'}
+        theme={hymnTheme}
+        onToggleTheme={toggleHymnTheme}
       />
 
       <main className="relative z-10 flex-1">
